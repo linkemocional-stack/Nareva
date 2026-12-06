@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NAREVA | Sistemas y automatización</title>
+<meta name="description" content="Sistemas en Excel y VBA para contabilidad, inventarios y más. Con guía de uso y soporte por WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* ========== VARIABLES ========== */
+:root{
+  --navy:#0B2545;--sky:#13A8E0;--white:#fff;--mist:#F4F7FA;--gray:#5B6B7C;--line:#DDE4EB;
+  --r:8px;--ease:cubic-bezier(.2,.7,.2,1);
+  --fh:'Sora','Manrope',system-ui,sans-serif;--fb:'Inter',system-ui,sans-serif;
+  --pad:clamp(20px,5vw,56px);--sec:clamp(64px,10vw,112px);
+  color-scheme:light;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-behavior:smooth;scroll-padding-top:calc(72px + env(safe-area-inset-top,0px))}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--white);color:var(--navy);font:400 16px/1.65 var(--fb);-webkit-font-smoothing:antialiased}
+img,svg{max-width:100%}
+a{color:inherit}
+h1,h2,h3{font-family:var(--fh);font-weight:700;line-height:1.1;margin:0;letter-spacing:-.02em}
+h2{font-size:clamp(28px,4.4vw,44px)}
+p{margin:0}
+.wrap{max-width:1160px;margin:0 auto;padding:0 var(--pad)}
+.sec{padding:var(--sec) 0}
+.alt{background:var(--mist)}
+.eyebrow{font:600 12px/1 var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--sky);margin-bottom:16px;display:block}
+.lead{color:var(--gray);max-width:52ch;margin-top:16px}
+
+/* ========== BOTONES ========== */
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:var(--r);font:600 15px/1 var(--fb);text-decoration:none;border:1px solid transparent;transition:background .35s var(--ease),color .35s var(--ease),border-color .35s var(--ease)}
+.btn svg{width:16px;height:16px;transition:transform .35s var(--ease)}
+.btn:hover svg{transform:translateX(5px)}
+.btn-p{background:var(--sky);color:var(--navy)}
+.btn-p:hover{background:#3BBDEE}
+.btn-s{border-color:rgba(255,255,255,.35);color:#fff}
+.btn-s:hover{border-color:#fff;background:rgba(255,255,255,.06)}
+.btn-d{background:var(--navy);color:#fff}
+.btn-d:hover{background:#12386B}
+
+/* ========== BARRA SUPERIOR ========== */
+#prog{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--sky);transform:scaleX(0);transform-origin:left;z-index:60}
+header{position:fixed;top:0;left:0;right:0;z-index:50;padding-top:env(safe-area-inset-top,0px);color:#fff;transition:background .4s var(--ease),box-shadow .4s var(--ease),color .4s var(--ease)}
+header.sc{background:rgba(255,255,255,.97);color:var(--navy);box-shadow:0 1px 0 var(--line),0 6px 18px -12px rgba(11,37,69,.25)}
+.nav{height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo svg{width:40px;height:29px;color:inherit}
+.logo b{font:700 19px/1 var(--fh);letter-spacing:.12em}
+.logo small{display:block;font:500 10px/1 var(--fb);letter-spacing:.1em;opacity:.7;margin-top:5px}
+.links{display:flex;align-items:center;gap:28px}
+.links a{text-decoration:none;font-size:14.5px;font-weight:500;opacity:.85;transition:opacity .3s}
+.links a:hover{opacity:1}
+.links .btn{padding:11px 18px;font-size:14px;opacity:1}
+.burger{display:none;background:none;border:0;color:inherit;width:44px;height:44px;cursor:pointer}
+.burger span{display:block;width:22px;height:2px;background:currentColor;margin:5px auto;transition:transform .4s var(--ease),opacity .3s}
+.burger[aria-expanded=true] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.burger[aria-expanded=true] span:nth-child(2){opacity:0}
+.burger[aria-expanded=true] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+@media(max-width:820px){
+  .burger{display:block}
+  .links{position:absolute;top:100%;left:0;right:0;background:var(--navy);color:#fff;flex-direction:column;align-items:stretch;gap:0;padding:8px var(--pad) 24px;max-height:0;overflow:hidden;opacity:0;visibility:hidden;transition:max-height .5s var(--ease),opacity .4s var(--ease),visibility .5s}
+  .links.open{max-height:420px;opacity:1;visibility:visible}
+  .links a{padding:15px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:16px}
+  .links .btn{margin-top:18px;justify-content:center;border:0}
+}
+
+/* ========== HERO ========== */
+.hero{position:relative;background:var(--navy);color:#fff;overflow:hidden;padding:calc(72px + clamp(48px,9vw,110px)) 0 clamp(64px,10vw,120px)}
+.shapes{position:absolute;inset:-10% -5%;pointer-events:none;will-change:transform}
+.shapes svg{width:100%;height:100%}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(32px,6vw,72px);align-items:center}
+.hero h1{font-size:clamp(36px,6.4vw,66px);letter-spacing:-.03em}
+.hero h1 .w{display:inline-block;overflow:hidden;vertical-align:top}
+.hero h1 .w i{display:inline-block;font-style:normal;transform:translateY(105%);animation:up .8s var(--ease) forwards;animation-delay:calc(.15s + var(--k)*.07s)}
+.hero h1 em{font-style:normal;color:var(--sky)}
+@keyframes up{to{transform:none}}
+.hero .lead{color:#B9C7D8;font-size:clamp(16px,2vw,18px);max-width:46ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.mock{background:#0F2F57;border:1px solid rgba(255,255,255,.14);border-radius:10px;overflow:hidden;box-shadow:0 24px 50px -28px rgba(0,0,0,.6);transform:perspective(1100px) rotateY(-5deg) rotateX(2deg)}
+.mock-bar{display:flex;align-items:center;gap:6px;padding:10px 14px;background:#0B2545;border-bottom:1px solid rgba(255,255,255,.1);font-size:11px;color:#8FA5BD}
+.mock-bar i{width:8px;height:8px;border-radius:50%;background:#2A4A73}
+.mock-bar span{margin-left:8px}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.tbl th{text-align:left;font-weight:600;color:#8FA5BD;padding:10px 14px;background:#0D2A4F;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.tbl td{padding:10px 14px;border-top:1px solid rgba(255,255,255,.07);color:#DCE6F1}
+.tbl td:last-child,.tbl th:last-child{text-align:right}
+.tbl tr.r{opacity:0;transform:translateX(-10px);animation:rin .6s var(--ease) forwards;animation-delay:calc(.9s + var(--i)*.22s)}
+@keyframes rin{to{opacity:1;transform:none}}
+.tbl tr.tot td{background:rgba(19,168,224,.14);color:#fff;font-weight:600;border-top:1px solid var(--sky)}
+.tbl .pos{color:#5FD3A0}
+.chart{display:flex;align-items:flex-end;gap:7px;height:52px;padding:14px;border-top:1px solid rgba(255,255,255,.07)}
+.chart i{flex:1;background:var(--sky);opacity:.85;border-radius:2px 2px 0 0;transform:scaleY(0);transform-origin:bottom;animation:bar .8s var(--ease) forwards;animation-delay:calc(2s + var(--i)*.08s)}
+@keyframes bar{to{transform:scaleY(1)}}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.mock{transform:none}}
+
+/* ========== CIFRAS ========== */
+.stats{border-bottom:1px solid var(--line)}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+.st{padding:36px 24px 36px 0;border-left:1px solid var(--line);padding-left:24px}
+.st:first-child{border-left:0;padding-left:0}
+.st strong{display:block;font:700 clamp(28px,4vw,40px)/1 var(--fh);letter-spacing:-.02em}
+.st strong sup{font-size:.5em;color:var(--sky);vertical-align:top;margin-left:2px}
+.st span{display:block;margin-top:10px;font-size:14px;color:var(--gray)}
+@media(max-width:720px){.stats .wrap{grid-template-columns:1fr 1fr}.st:nth-child(3){border-left:0;padding-left:0}.st{border-top:1px solid var(--line)}.st:nth-child(-n+2){border-top:0}}
+
+/* ========== PRODUCTOS ========== */
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:48px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;transition:transform .45s var(--ease),box-shadow .45s var(--ease),border-color .45s}
+.card:hover{transform:translateY(-6px);box-shadow:0 18px 30px -20px rgba(11,37,69,.45);border-color:#C5D2DF}
+.shot{aspect-ratio:16/10;background:var(--mist);display:grid;place-items:center;color:#8B9AAA;font-size:13px;border-bottom:1px solid var(--line);position:relative;background-image:repeating-linear-gradient(135deg,transparent 0 14px,rgba(11,37,69,.03) 14px 15px)}
+.card .in{padding:24px;display:flex;flex-direction:column;flex:1}
+.card h3{font-size:21px}
+.card p{color:var(--gray);font-size:15px;margin-top:8px}
+.price{font:700 26px/1 var(--fh);margin:20px 0 4px}
+.price small{font:500 13px var(--fb);color:var(--gray);margin-left:4px}
+.card ul{list-style:none;padding:0;margin:14px 0 24px;font-size:14.5px}
+.card li{padding:8px 0 8px 22px;border-top:1px solid var(--line);position:relative}
+.card li::before{content:"";position:absolute;left:0;top:15px;width:10px;height:6px;border-left:2px solid var(--sky);border-bottom:2px solid var(--sky);transform:rotate(-45deg) scale(.8)}
+.card .btn{margin-top:auto;align-self:flex-start}
+.tag{position:absolute;top:12px;left:12px;background:var(--navy);color:#fff;font:600 11px var(--fb);letter-spacing:.06em;padding:5px 9px;border-radius:4px;text-transform:uppercase}
+@media(min-width:900px){.grid .card:first-child{grid-row:span 1;margin-top:0}.grid .card:nth-child(2){margin-top:32px}.grid .card:nth-child(3){margin-top:64px}}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+
+/* ========== PASOS ========== */
+.steps{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:56px;counter-reset:s}
+.steps::before{content:"";position:absolute;top:19px;left:0;right:0;height:2px;background:var(--sky);transform:scaleX(0);transform-origin:left;transition:transform 1.4s var(--ease)}
+.steps.in::before{transform:scaleX(1)}
+.stp{position:relative;padding-top:56px}
+.stp::before{counter-increment:s;content:counter(s);position:absolute;top:0;left:0;width:40px;height:40px;background:var(--navy);color:#fff;border-radius:8px;display:grid;place-items:center;font:700 16px var(--fh)}
+.stp h3{font-size:18px}
+.stp p{color:var(--gray);font-size:15px;margin-top:8px}
+@media(max-width:820px){
+  .steps{grid-template-columns:1fr;gap:0;padding-left:0}
+  .steps::before{top:20px;bottom:20px;left:19px;right:auto;width:2px;height:auto;transform:scaleY(0);transform-origin:top}
+  .steps.in::before{transform:scaleY(1)}
+  .stp{padding:4px 0 32px 64px}
+}
+
+/* ========== GUÍAS ========== */
+.guides{display:grid;grid-template-columns:1fr 1.4fr;gap:clamp(32px,6vw,80px);align-items:start}
+.glist{display:grid;gap:12px}
+.g{display:grid;grid-template-columns:44px 1fr auto;gap:16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;text-decoration:none;transition:border-color .3s,transform .4s var(--ease)}
+.g:hover{border-color:var(--sky);transform:translateX(4px)}
+.g .ic{width:44px;height:44px;border-radius:6px;background:var(--navy);color:var(--sky);display:grid;place-items:center;font:700 11px var(--fh);letter-spacing:.05em}
+.g b{display:block;font-size:15.5px}
+.g span{font-size:13.5px;color:var(--gray)}
+.g svg{width:18px;height:18px;color:var(--sky);transition:transform .35s var(--ease)}
+.g:hover svg{transform:translateX(4px)}
+@media(max-width:820px){.guides{grid-template-columns:1fr}}
+
+/* ========== FAQ ========== */
+.faq{max-width:780px;margin-top:40px}
+.q{border-bottom:1px solid var(--line)}
+.q button{width:100%;background:none;border:0;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0;text-align:left;font:600 17px/1.4 var(--fh);color:var(--navy);cursor:pointer}
+.q button i{flex:none;width:14px;height:14px;position:relative}
+.q button i::before,.q button i::after{content:"";position:absolute;background:var(--sky);transition:transform .4s var(--ease)}
+.q button i::before{left:0;right:0;top:6px;height:2px}
+.q button i::after{top:0;bottom:0;left:6px;width:2px}
+.q.o button i::after{transform:scaleY(0)}
+.ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease)}
+.q.o .ans{grid-template-rows:1fr}
+.ans div{overflow:hidden}
+.ans p{padding:0 0 24px;color:var(--gray);max-width:62ch}
+
+/* ========== CTA FINAL / PIE ========== */
+.final{background:var(--sky);color:var(--navy);padding:clamp(48px,7vw,80px) 0;position:relative;overflow:hidden}
+.final::after{content:"";position:absolute;right:-60px;top:0;bottom:0;width:260px;background:rgba(11,37,69,.08);transform:skewX(-28deg)}
+.final .wrap{position:relative;display:flex;justify-content:space-between;align-items:center;gap:28px;flex-wrap:wrap;z-index:1}
+.final h2{max-width:18ch}
+footer{background:var(--navy);color:#B9C7D8;padding:56px 0 calc(32px + env(safe-area-inset-bottom,0px))}
+.fg{display:flex;justify-content:space-between;gap:40px;flex-wrap:wrap}
+footer .logo{color:#fff}
+footer p{font-size:14px;margin-top:16px;max-width:34ch}
+.fl{display:flex;gap:56px;flex-wrap:wrap}
+.fl div{display:grid;gap:10px;align-content:start;font-size:14.5px}
+.fl b{color:#fff;font:600 12px var(--fb);letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+.fl a{text-decoration:none;transition:color .3s}
+.fl a:hover{color:var(--sky)}
+.copy{margin-top:44px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12);font-size:13px}
+
+/* ========== WHATSAPP FLOTANTE ========== */
+.wa{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;background:#25D366;display:grid;place-items:center;z-index:55;box-shadow:0 8px 18px -8px rgba(0,0,0,.45);animation:pulse 3.2s ease-out infinite}
+.wa svg{width:28px;height:28px;fill:#fff}
+@keyframes pulse{0%{box-shadow:0 8px 18px -8px rgba(0,0,0,.45),0 0 0 0 rgba(37,211,102,.45)}70%,100%{box-shadow:0 8px 18px -8px rgba(0,0,0,.45),0 0 0 16px rgba(37,211,102,0)}}
+
+/* ========== APARICIÓN AL SCROLL ========== */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:calc(var(--d,0)*90ms)}
+.rv.in{opacity:1;transform:none}
+:focus-visible{outline:2px solid var(--sky);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rv,.hero h1 .w i,.tbl tr.r,.chart i{opacity:1!important;transform:none!important}
+  .steps::before{transform:none!important}
+}
+</style>
+</head>
+<body>
+<!-- Símbolo de marca: "N" de bloques diagonales -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mk" viewBox="270 365 715 520">
+    <path fill="currentColor" d="M284 378H510L973 846V873H778L284 392Z"/>
+    <path fill="currentColor" d="M284 468L452 633V770L284 874Z"/>
+    <path fill="#13A8E0" d="M755 378H973V778L755 567Z"/>
+  </symbol>
+  <symbol id="ar" viewBox="0 0 16 16"><path d="M2 8h11M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</svg>
+<div id="prog"></div>
+
+<header id="top">
+  <div class="wrap nav">
+    <!-- LOGO: reemplaza el <svg> y el texto por <img src="logo.png" alt="NAREVA"> cuando quieras -->
+    <a class="logo" href="#inicio" aria-label="NAREVA, inicio">
+      <svg aria-hidden="true"><use href="#mk"/></svg>
+      <span><b>NAREVA</b><small>Sistemas y automatización</small></span>
+    </a>
+    <button class="burger" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+    <nav class="links" id="menu">
+      <a href="#inicio">Inicio</a><a href="#productos">Productos</a><a href="#guias">Guías</a><a href="#preguntas">Preguntas</a><a href="#contacto">Contacto</a>
+      <a class="btn btn-p" data-wa href="#">Escríbenos</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ========== HERO ========== -->
+<section class="hero" id="inicio">
+  <div class="shapes" id="shapes" aria-hidden="true">
+    <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+      <polygon points="-40,0 330,0 130,230 -40,230" fill="#13A8E0" opacity=".07"/>
+      <polygon points="760,700 1240,200 1240,700" fill="#13A8E0" opacity=".08"/>
+      <polygon points="930,700 1240,380 1240,700" fill="#fff" opacity=".04"/>
+      <polygon points="470,0 640,0 440,210 270,210" fill="#fff" opacity=".035"/>
+    </svg>
+  </div>
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Sistemas en Excel y VBA</span>
+      <h1 id="h1">Menos horas pasando datos, <em>menos errores</em> en tus cuentas.</h1>
+      <p class="lead rv" style="--d:4">Contabilidad, inventarios y control de ventas ya armados en Excel. Los instalas, sigues la guía y trabajas con tus propios datos desde el primer día.</p>
+      <div class="cta rv" style="--d:5">
+        <a class="btn btn-p" href="#productos">Ver productos <svg><use href="#ar"/></svg></a>
+        <a class="btn btn-s" data-wa href="#">Escríbenos por WhatsApp <svg><use href="#ar"/></svg></a>
+      </div>
+    </div>
+    <!-- Maqueta de pantalla animada (solo CSS) -->
+    <div class="mock rv" style="--d:3" aria-hidden="true">
+      <div class="mock-bar"><i></i><i></i><i></i><span>Libro de ventas.xlsm</span></div>
+      <table class="tbl">
+        <tr><th>Código</th><th>Detalle</th><th>Saldo (Bs)</th></tr>
+        <tr class="r" style="--i:0"><td>1.1.01</td><td>Caja general</td><td>12.450,00</td></tr>
+        <tr class="r" style="--i:1"><td>1.1.02</td><td>Banco BNB</td><td>38.920,50</td></tr>
+        <tr class="r" style="--i:2"><td>1.2.01</td><td>Cuentas por cobrar</td><td>9.310,00</td></tr>
+        <tr class="r" style="--i:3"><td>2.1.01</td><td>Proveedores</td><td>-7.280,00</td></tr>
+        <tr class="r tot" style="--i:4"><td></td><td>Balance cuadrado</td><td class="pos">53.400,50</td></tr>
+      </table>
+      <div class="chart"><i style="--i:0;height:30%"></i><i style="--i:1;height:48%"></i><i style="--i:2;height:38%"></i><i style="--i:3;height:66%"></i><i style="--i:4;height:55%"></i><i style="--i:5;height:82%"></i><i style="--i:6;height:100%"></i></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== CIFRAS (datos de ejemplo: edita data-n y el texto) ========== -->
+<section class="stats">
+  <div class="wrap">
+    <div class="st rv"><strong><span data-n="10">0</span><sup>+</sup></strong><span>módulos disponibles</span></div>
+    <div class="st rv" style="--d:1"><strong><span data-n="5">0</span><sup>min</sup></strong><span>para recibir tus archivos</span></div>
+    <div class="st rv" style="--d:2"><strong><span data-n="100">0</span><sup>%</sup></strong><span>con guía paso a paso</span></div>
+    <div class="st rv" style="--d:3"><strong><span data-n="7">0</span><sup>días</sup></strong><span>de soporte por WhatsApp</span></div>
+  </div>
+</section>
+
+<!-- ========== PRODUCTOS ========== -->
+<section class="sec alt" id="productos">
+  <div class="wrap">
+    <div class="head">
+      <div class="rv"><span class="eyebrow">Productos</span><h2>Elige el sistema que<br>tu negocio necesita</h2></div>
+      <p class="lead rv" style="--d:1;margin:0">Cada sistema incluye sus archivos, la guía de uso y ayuda para dejarlo funcionando.</p>
+    </div>
+    <div class="grid">
+      <!-- ===== PRODUCTOS: copia una <article class="card"> completa para agregar otro producto ===== -->
+      <article class="card rv">
+        <div class="shot"><span class="tag">Más pedido</span>Captura del sistema</div>
+        <div class="in">
+          <h3>Contabilidad Nareva</h3>
+          <p>Plan de cuentas, libro diario, mayor y balances en un solo archivo.</p>
+          <div class="price">Bs 450 <small>pago único</small></div>
+          <ul><li>Asientos con validación automática</li><li>Balance y estado de resultados</li><li>Guía de uso en PDF</li></ul>
+          <a class="btn btn-d" href="#contacto">Ver detalles <svg><use href="#ar"/></svg></a>
+        </div>
+      </article>
+      <article class="card rv" style="--d:1">
+        <div class="shot">Captura del sistema</div>
+        <div class="in">
+          <h3>Inventarios Nareva</h3>
+          <p>Entradas, salidas y stock mínimo, con alertas cuando algo se acaba.</p>
+          <div class="price">Bs 380 <small>pago único</small></div>
+          <ul><li>Kardex por producto</li><li>Alerta de stock bajo</li><li>Reporte de valorización</li></ul>
+          <a class="btn btn-d" href="#contacto">Ver detalles <svg><use href="#ar"/></svg></a>
+        </div>
+      </article>
+      <article class="card rv" style="--d:2">
+        <div class="shot">Captura del sistema</div>
+        <div class="in">
+          <h3>Ventas y Caja</h3>
+          <p>Registra ventas del día, cierra caja y mira cuánto vendiste en el mes.</p>
+          <div class="price">Bs 320 <small>pago único</small></div>
+          <ul><li>Cierre de caja diario</li><li>Ventas por cliente y producto</li><li>Resumen mensual</li></ul>
+          <a class="btn btn-d" href="#contacto">Ver detalles <svg><use href="#ar"/></svg></a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ========== CÓMO FUNCIONA ========== -->
+<section class="sec" id="como">
+  <div class="wrap">
+    <span class="eyebrow rv">Cómo funciona</span>
+    <h2 class="rv" style="--d:1;max-width:16ch">De la compra al sistema funcionando</h2>
+    <div class="steps rv" id="steps">
+      <div class="stp"><h3>Elige el sistema</h3><p>Revisa los productos y escríbenos si tienes dudas sobre cuál te sirve.</p></div>
+      <div class="stp"><h3>Paga por QR</h3><p>Te enviamos el QR, haces la transferencia y nos mandas el comprobante.</p></div>
+      <div class="stp"><h3>Recibe tus archivos</h3><p>Te llegan el sistema y la guía por WhatsApp o correo, en minutos.</p></div>
+      <div class="stp"><h3>Empieza a usarlo</h3><p>Sigues la guía, cargas tus datos y, si te trabas, nos escribes.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== GUÍAS Y RECURSOS (enlaces de ejemplo) ========== -->
+<section class="sec alt" id="guias">
+  <div class="wrap guides">
+    <div class="rv"><span class="eyebrow">Guías y recursos</span><h2>Todo explicado, sin vueltas</h2><p class="lead">Antes y después de comprar, tienes material para instalar y sacarle provecho a cada sistema.</p></div>
+    <div class="glist">
+      <a class="g rv" href="#">  <!-- Reemplaza el # por el enlace real -->
+        <span class="ic">PDF</span><div><b>Guía de uso paso a paso</b><span>Instalación, primeros registros y reportes.</span></div><svg><use href="#ar"/></svg></a>
+      <a class="g rv" style="--d:1" href="#">
+        <span class="ic">VID</span><div><b>Video tutorial</b><span>Recorrido completo del sistema en pantalla.</span></div><svg><use href="#ar"/></svg></a>
+      <a class="g rv" style="--d:2" href="#">
+        <span class="ic">?</span><div><b>Problemas de instalación</b><span>Macros, avisos de seguridad y versiones de Excel.</span></div><svg><use href="#ar"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- ========== PREGUNTAS ========== -->
+<section class="sec" id="preguntas">
+  <div class="wrap">
+    <span class="eyebrow rv">Preguntas frecuentes</span>
+    <h2 class="rv" style="--d:1">Lo que más nos preguntan</h2>
+    <div class="faq rv" id="faq">
+      <div class="q"><button aria-expanded="false">¿Cómo habilito las macros?<i></i></button><div class="ans"><div><p>Abre el archivo, toca "Habilitar contenido" en la barra amarilla de arriba y guarda el libro. Si no aparece, en la guía te mostramos cómo marcar el archivo como confiable.</p></div></div></div>
+      <div class="q"><button aria-expanded="false">¿Qué versión de Excel necesito?<i></i></button><div class="ans"><div><p>Funcionan en Excel 2016 en adelante para Windows, incluido Microsoft 365. En Mac y en Excel web las macros no corren igual, así que no lo recomendamos.</p></div></div></div>
+      <div class="q"><button aria-expanded="false">¿Hay soporte si me trabo?<i></i></button><div class="ans"><div><p>Sí. Tienes soporte por WhatsApp para dudas de instalación y uso. Escríbenos con una captura y te respondemos lo antes posible.</p></div></div></div>
+      <div class="q"><button aria-expanded="false">¿Cómo recibo el sistema después de pagar?<i></i></button><div class="ans"><div><p>Una vez confirmado el pago por QR, te enviamos los archivos y la guía por WhatsApp o correo, el mismo día.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== LLAMADO FINAL ========== -->
+<section class="final" id="contacto">
+  <div class="wrap">
+    <h2 class="rv">¿Te cuento cuál te conviene?</h2>
+    <a class="btn btn-d rv" style="--d:1" data-wa href="#">Escríbenos por WhatsApp <svg><use href="#ar"/></svg></a>
+  </div>
+</section>
+</main>
+
+<!-- ========== PIE ========== -->
+<footer>
+  <div class="wrap">
+    <div class="fg">
+      <div>
+        <a class="logo" href="#inicio"><svg aria-hidden="true"><use href="#mk"/></svg><span><b>NAREVA</b><small>Sistemas y automatización</small></span></a>
+        <p>Sistemas en Excel y VBA hechos en Bolivia, con guías para que los uses desde el primer día.</p>
+      </div>
+      <div class="fl">
+        <div><b>Sitio</b><a href="#productos">Productos</a><a href="#guias">Guías</a><a href="#preguntas">Preguntas</a></div>
+        <div><b>Contacto</b><a data-wa href="#">WhatsApp</a><a href="#" target="_blank" rel="noopener">Facebook</a></div> <!-- Reemplaza # por tu página de Facebook -->
+      </div>
+    </div>
+    <div class="copy">© <span id="yr">2026</span> NAREVA. Todos los derechos reservados.</div>
+  </div>
+</footer>
+
+<a class="wa" data-wa href="#" aria-label="Escribir por WhatsApp">
+  <svg viewBox="0 0 32 32"><path d="M16 3C9 3 3.3 8.600 3.300 15.600c0 2.300.6 4.400 1.700 6.300L3 29l7.300-1.900c1.800 1 3.800 1.500 5.700 1.500 7 0 12.700-5.700 12.700-12.700S23 3 16 3zm0 23.200c-1.800 0-3.600-.5-5.100-1.400l-.4-.2-4.300 1.100 1.200-4.200-.3-.4a10.300 10.300 0 1 1 8.900 5.100zm5.700-7.700c-.3-.2-1.900-.9-2.200-1-.3-.1-.5-.2-.7.200-.2.300-.8 1-1 1.200-.2.200-.4.200-.7.100-.3-.2-1.400-.5-2.600-1.600-1-.9-1.600-1.900-1.800-2.200-.2-.3 0-.5.100-.7l.5-.5c.2-.2.200-.3.300-.5.100-.2.100-.4 0-.5l-1-2.300c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.100-.8.400-.3.300-1 1-1 2.400s1 2.800 1.200 3c.1.200 2 3.100 4.900 4.300 2.900 1.200 2.900.8 3.400.8.500-.1 1.900-.8 2.200-1.500.3-.8.300-1.400.2-1.500-.1-.2-.3-.2-.6-.4z"/></svg>
+</a>
+
+<script>
+/* ========== CONFIGURACIÓN: número de WhatsApp (código de país + número, sin + ni espacios) ========== */
+const WA_NUMBER = "59100000000";
+const WA_MSG = "Hola, quiero información sobre los sistemas de Nareva";
+
+const $ = (s, c = document) => c.querySelector(s), $$ = (s, c = document) => [...c.querySelectorAll(s)];
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* Enlaces de WhatsApp */
+$$("[data-wa]").forEach(a => { a.href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(WA_MSG)}`; a.target = "_blank"; a.rel = "noopener"; });
+$("#yr").textContent = new Date().getFullYear();
+
+/* Titular del hero: entrada palabra por palabra */
+(function(){
+  const h = $("#h1"); let k = 0;
+  const walk = n => [...n.childNodes].forEach(c => {
+    if (c.nodeType === 3) {
+      const f = document.createDocumentFragment();
+      c.textContent.split(/(\s+)/).forEach(t => {
+        if (!t.trim()) { f.append(t); return; }
+        const w = document.createElement("span"); w.className = "w";
+        const i = document.createElement("i"); i.textContent = t; i.style.setProperty("--k", k++); w.append(i); f.append(w);
+      });
+      c.replaceWith(f);
+    } else walk(c);
+  });
+  walk(h);
+})();
+
+/* Menú móvil */
+const burger = $(".burger"), menu = $("#menu");
+const setMenu = o => { menu.classList.toggle("open", o); burger.setAttribute("aria-expanded", o); };
+burger.onclick = () => setMenu(!menu.classList.contains("open"));
+$$("#menu a").forEach(a => a.addEventListener("click", () => setMenu(false)));
+
+/* Scroll: barra, progreso y parallax */
+const hdr = $("#top"), prog = $("#prog"), shapes = $("#shapes");
+let tick = false;
+function onScroll(){
+  const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+  hdr.classList.toggle("sc", y > 24);
+  prog.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+  if (!still && y < 900) shapes.style.transform = `translate3d(${y * -.04}px,${y * .09}px,0)`;
+  tick = false;
+}
+addEventListener("scroll", () => { if (!tick) { tick = true; requestAnimationFrame(onScroll); } }, { passive: true });
+onScroll();
+
+/* Contadores */
+function count(el){
+  const end = +el.dataset.n; if (still) { el.textContent = end; return; }
+  const t0 = performance.now(), d = 1400;
+  const f = t => { const p = Math.min((t - t0) / d, 1); el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+
+/* Aparición al hacer scroll */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add("in");
+  $$("[data-n]", e.target).forEach(count);
+  io.unobserve(e.target);
+}), { threshold: .15, rootMargin: "0px 0px -6% 0px" });
+$$(".rv").forEach(el => io.observe(el));
+
+/* Preguntas frecuentes (acordeón) */
+$$(".q button").forEach(b => b.onclick = () => {
+  const q = b.parentElement, open = !q.classList.contains("o");
+  $$(".q.o").forEach(x => { x.classList.remove("o"); $("button", x).setAttribute("aria-expanded", false); });
+  if (open) { q.classList.add("o"); b.setAttribute("aria-expanded", true); }
+});
+</script>
+</body>
+</html>
